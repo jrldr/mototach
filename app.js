@@ -61,15 +61,19 @@ const dom = {
   liveStatus: document.getElementById('liveStatus'),
   statusText: document.getElementById('statusText'),
   assistBadge: document.getElementById('assistBadge'),
+  heroTachPanel: document.getElementById('heroTachPanel'),
   rpmDisplay: document.getElementById('rpmDisplay'),
   heroPresetTag: document.getElementById('heroPresetTag'),
   rpmSubtitle: document.getElementById('rpmSubtitle'),
   targetRangeLabel: document.getElementById('targetRangeLabel'),
   zoneStateText: document.getElementById('zoneStateText'),
-  targetWindow: document.getElementById('targetWindow'),
-  scaleFill: document.getElementById('scaleFill'),
-  scaleNeedle: document.getElementById('scaleNeedle'),
-  scaleTicks: document.getElementById('scaleTicks'),
+  dialTargetArc: document.getElementById('dialTargetArc'),
+  dialSweepArc: document.getElementById('dialSweepArc'),
+  dialTicksGroup: document.getElementById('dialTicksGroup'),
+  dialLabelsGroup: document.getElementById('dialLabelsGroup'),
+  dialNeedleDot: document.getElementById('dialNeedleDot'),
+  gateLiveFill: document.getElementById('gateLiveFill'),
+  gateMarker: document.getElementById('gateMarker'),
   instantRpmVal: document.getElementById('instantRpmVal'),
   firingHzVal: document.getElementById('firingHzVal'),
   confidenceLabel: document.getElementById('confidenceLabel'),
@@ -98,6 +102,10 @@ const dom = {
   openHelpBtn: document.getElementById('openHelpBtn'),
   closeHelpBtn: document.getElementById('closeHelpBtn'),
   helpModal: document.getElementById('helpModal'),
+  installAppBtn: document.getElementById('installAppBtn'),
+  offlineBanner: document.getElementById('offlineBanner'),
+  iosInstallModal: document.getElementById('iosInstallModal'),
+  closeIosInstallBtn: document.getElementById('closeIosInstallBtn'),
 };
 
 // Cached last UI text values to minimize DOM writes
@@ -218,15 +226,68 @@ function updatePresetUI() {
   state.smoothedRpm = null;
 }
 
+const DIAL_CX = 160;
+const DIAL_CY = 148;
+const DIAL_R = 116;
+const DIAL_CIRC = 2 * Math.PI * DIAL_R; // 728.85
+const DIAL_ARC_LEN = DIAL_CIRC * (240 / 360); // 485.90
+
+let dialLabelNodes = [];
+
+function buildDialTicks() {
+  if (!dom.dialTicksGroup || !dom.dialLabelsGroup) return;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  dom.dialTicksGroup.innerHTML = '';
+  dom.dialLabelsGroup.innerHTML = '';
+  dialLabelNodes = [];
+
+  const totalSteps = 24; // 6 major intervals x 4 subdivisions
+  for (let i = 0; i <= totalSteps; i++) {
+    const p = i / totalSteps;
+    const rad = ((150 + p * 240) * Math.PI) / 180;
+    const isMajor = i % 4 === 0;
+    const isMid = i % 2 === 0;
+    const rOuter = DIAL_R - 13;
+    const rInner = isMajor ? DIAL_R - 23 : isMid ? DIAL_R - 19 : DIAL_R - 16;
+
+    const line = document.createElementNS(svgNS, 'line');
+    line.setAttribute('x1', (DIAL_CX + rInner * Math.cos(rad)).toFixed(1));
+    line.setAttribute('y1', (DIAL_CY + rInner * Math.sin(rad)).toFixed(1));
+    line.setAttribute('x2', (DIAL_CX + rOuter * Math.cos(rad)).toFixed(1));
+    line.setAttribute('y2', (DIAL_CY + rOuter * Math.sin(rad)).toFixed(1));
+    line.setAttribute('stroke-width', isMajor ? '2' : '1.2');
+    if (isMajor) line.setAttribute('class', 'major');
+    dom.dialTicksGroup.appendChild(line);
+
+    if (isMajor) {
+      const rLabel = DIAL_R - 35;
+      const text = document.createElementNS(svgNS, 'text');
+      text.setAttribute('x', (DIAL_CX + rLabel * Math.cos(rad)).toFixed(1));
+      text.setAttribute('y', (DIAL_CY + rLabel * Math.sin(rad)).toFixed(1));
+      const idx = i / 4;
+      text.textContent = idx === 0 ? '0' : `${idx}k`;
+      dom.dialLabelsGroup.appendChild(text);
+      dialLabelNodes.push(text);
+    }
+  }
+}
+
 function updateTargetZoneUI() {
   const low = Math.max(0, state.targetIdle - state.targetTol);
   const high = state.targetIdle + state.targetTol;
-  dom.targetRangeLabel.textContent = `Target Idle · ${formatRpm(state.targetIdle)} ± ${state.targetTol} RPM`;
+  dom.targetRangeLabel.textContent = `${formatRpm(state.targetIdle)} ± ${state.targetTol} RPM`;
 
-  const leftPct = clamp((low / state.scaleMaxRpm) * 100, 0, 100);
-  const rightPct = clamp((high / state.scaleMaxRpm) * 100, 0, 100);
-  dom.targetWindow.style.left = `${leftPct}%`;
-  dom.targetWindow.style.width = `${Math.max(2, rightPct - leftPct)}%`;
+  const pLow = clamp(low / state.scaleMaxRpm, 0, 1);
+  const pHigh = clamp(high / state.scaleMaxRpm, 0, 1);
+  const gap = pLow * DIAL_ARC_LEN;
+  const span = Math.max(8, (pHigh - pLow) * DIAL_ARC_LEN);
+
+  if (dom.dialTargetArc) {
+    dom.dialTargetArc.setAttribute(
+      'stroke-dasharray',
+      `0 ${gap.toFixed(2)} ${span.toFixed(2)} ${DIAL_CIRC.toFixed(2)}`
+    );
+  }
 }
 
 function updateScaleCeiling(maxRpm) {
@@ -236,9 +297,8 @@ function updateScaleCeiling(maxRpm) {
     maxRpm === 12000
       ? ['0', '2k', '4k', '6k', '8k', '10k', '12k']
       : ['0', '1k', '2k', '3k', '4k', '5k', '6k'];
-  const spans = dom.scaleTicks.children;
-  for (let i = 0; i < spans.length && i < ticks.length; i++) {
-    spans[i].textContent = ticks[i];
+  for (let i = 0; i < dialLabelNodes.length && i < ticks.length; i++) {
+    dialLabelNodes[i].textContent = ticks[i];
   }
   updateTargetZoneUI();
 }
@@ -319,13 +379,22 @@ function resetReadoutToStandby(subtitleText) {
   if (uiCache.zoneState !== 'idle') {
     uiCache.zoneState = 'idle';
     dom.zoneStateText.dataset.state = 'idle';
-    dom.zoneStateText.textContent = 'Waiting for signal';
-    uiCache.zoneText = 'Waiting for signal';
+    dom.zoneStateText.textContent = 'Ready to measure';
+    uiCache.zoneText = 'Ready to measure';
   }
-  dom.scaleNeedle.dataset.visible = 'false';
-  if (dom.scaleFill) {
-    dom.scaleFill.style.width = '0%';
-    dom.scaleFill.dataset.inZone = 'false';
+  if (dom.heroTachPanel) {
+    dom.heroTachPanel.dataset.zone = 'idle';
+  }
+  if (dom.dialSweepArc) {
+    dom.dialSweepArc.setAttribute('stroke-dasharray', `0 ${DIAL_CIRC.toFixed(2)}`);
+    dom.dialSweepArc.setAttribute('stroke', 'url(#sweepGrad)');
+  }
+  if (dom.dialNeedleDot) {
+    dom.dialNeedleDot.setAttribute('opacity', '0');
+  }
+  if (dom.gateLiveFill && !state.isListening) {
+    dom.gateLiveFill.style.width = '0%';
+    dom.gateLiveFill.dataset.open = 'false';
   }
   setConfidenceUI('Low', 0);
   setAssistBadge(false);
@@ -732,6 +801,12 @@ function processAudioFrame(now) {
     dom.inputLevelVal.textContent = dbStr;
   }
 
+  if (dom.gateLiveFill) {
+    const levelPct = clamp(((rmsDb + 60) / 45) * 100, 0, 100);
+    dom.gateLiveFill.style.width = `${levelPct.toFixed(1)}%`;
+    dom.gateLiveFill.dataset.open = rmsDb >= state.gateDb ? 'true' : 'false';
+  }
+
   // Noise Gate & Clipping Guard
   if (peak >= 0.985) {
     setStatus('Signal Clipping', true, true);
@@ -828,13 +903,25 @@ function processAudioFrame(now) {
     dom.zoneStateText.textContent = nextZoneText;
   }
 
-  // Update needle & bar fill position
-  const pct = clamp((calibratedRpm / state.scaleMaxRpm) * 100, 0, 100);
-  dom.scaleNeedle.style.left = `${pct}%`;
-  dom.scaleNeedle.dataset.visible = 'true';
-  if (dom.scaleFill) {
-    dom.scaleFill.style.width = `${pct}%`;
-    dom.scaleFill.dataset.inZone = nextZoneState === 'in-zone' ? 'true' : 'false';
+  // Update 240-degree SVG dial sweep & pointer dot
+  const p = clamp(calibratedRpm / state.scaleMaxRpm, 0, 1);
+  const sweepLen = p * DIAL_ARC_LEN;
+  if (dom.dialSweepArc) {
+    dom.dialSweepArc.setAttribute('stroke-dasharray', `${sweepLen.toFixed(2)} ${DIAL_CIRC.toFixed(2)}`);
+    dom.dialSweepArc.setAttribute(
+      'stroke',
+      nextZoneState === 'in-zone' ? 'url(#zoneSweepGrad)' : 'url(#sweepGrad)'
+    );
+  }
+  if (dom.dialNeedleDot) {
+    const rad = ((150 + p * 240) * Math.PI) / 180;
+    dom.dialNeedleDot.setAttribute('cx', (DIAL_CX + DIAL_R * Math.cos(rad)).toFixed(1));
+    dom.dialNeedleDot.setAttribute('cy', (DIAL_CY + DIAL_R * Math.sin(rad)).toFixed(1));
+    dom.dialNeedleDot.setAttribute('stroke', nextZoneState === 'in-zone' ? '#10b981' : '#f59e0b');
+    dom.dialNeedleDot.setAttribute('opacity', '1');
+  }
+  if (dom.heroTachPanel) {
+    dom.heroTachPanel.dataset.zone = nextZoneState;
   }
 
   setSubtitle(
@@ -1063,10 +1150,34 @@ function bindEvents() {
     });
   });
 
+  // Tuning console tabs
+  document.querySelectorAll('[data-tab]').forEach((tabBtn) => {
+    tabBtn.addEventListener('click', () => {
+      const targetKey = tabBtn.dataset.tab;
+      document.querySelectorAll('[data-tab]').forEach((b) => {
+        const active = b === tabBtn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      const panels = {
+        setup: document.getElementById('tabSetup'),
+        signal: document.getElementById('tabSignal'),
+        calibrate: document.getElementById('tabCalibrate'),
+      };
+      Object.entries(panels).forEach(([key, panel]) => {
+        if (panel) panel.hidden = key !== targetKey;
+      });
+    });
+  });
+
   // Noise Gate slider
   dom.gateSlider.addEventListener('input', () => {
     state.gateDb = parseInt(dom.gateSlider.value, 10);
     dom.gateValueText.textContent = `${state.gateDb} dB`;
+    if (dom.gateMarker) {
+      const pct = clamp(((state.gateDb + 60) / 45) * 100, 0, 100);
+      dom.gateMarker.style.left = `${pct.toFixed(1)}%`;
+    }
     saveSettings();
   });
 
@@ -1176,6 +1287,10 @@ function hydrateControlsFromState() {
 
   dom.gateSlider.value = String(state.gateDb);
   dom.gateValueText.textContent = `${state.gateDb} dB`;
+  if (dom.gateMarker) {
+    const pct = clamp(((state.gateDb + 60) / 45) * 100, 0, 100);
+    dom.gateMarker.style.left = `${pct.toFixed(1)}%`;
+  }
 
   document.querySelectorAll('[data-median]').forEach((btn) => {
     btn.classList.toggle('active', parseInt(btn.dataset.median, 10) === state.medianWindow);
@@ -1196,11 +1311,89 @@ function hydrateControlsFromState() {
   }
 }
 
+function setupPWA() {
+  // Register offline Service Worker with relative scope for GitHub Pages subpaths
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {
+        // Ignore registration errors in unsupported environments
+      });
+    });
+  }
+
+  // Offline / Online indicator
+  const syncOfflineBanner = () => {
+    if (dom.offlineBanner) {
+      dom.offlineBanner.hidden = navigator.onLine !== false;
+    }
+  };
+  window.addEventListener('online', syncOfflineBanner);
+  window.addEventListener('offline', syncOfflineBanner);
+  syncOfflineBanner();
+
+  // In-app Install Prompt (Android Chrome + iOS Safari guide)
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  if (isStandalone || !dom.installAppBtn) return;
+
+  let deferredPrompt = null;
+  const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+  if (isIOS) {
+    dom.installAppBtn.hidden = false;
+  }
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    dom.installAppBtn.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    dom.installAppBtn.hidden = true;
+  });
+
+  dom.installAppBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        deferredPrompt = null;
+        dom.installAppBtn.hidden = true;
+      }
+    } else if (isIOS && dom.iosInstallModal) {
+      dom.iosInstallModal.hidden = false;
+      dom.closeIosInstallBtn.focus();
+    }
+  });
+
+  if (dom.iosInstallModal && dom.closeIosInstallBtn) {
+    const closeIosModal = () => {
+      dom.iosInstallModal.hidden = true;
+      dom.installAppBtn.focus();
+    };
+    dom.closeIosInstallBtn.addEventListener('click', closeIosModal);
+    dom.iosInstallModal.addEventListener('click', (e) => {
+      if (e.target === dom.iosInstallModal) closeIosModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !dom.iosInstallModal.hidden) {
+        closeIosModal();
+      }
+    });
+  }
+}
+
 function init() {
   loadSettings();
+  buildDialTicks();
   setupScopeCanvas();
   hydrateControlsFromState();
   bindEvents();
+  setupPWA();
 }
 
 init();

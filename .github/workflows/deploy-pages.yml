@@ -26,7 +26,8 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js _site/
+          cp index.html styles.css app.js manifest.webmanifest sw.js _site/
+          cp -r icons _site/
           touch _site/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v5

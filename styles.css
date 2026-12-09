@@ -1,8 +1,8 @@
 :root {
-  --bg-canvas: #080a0e;
-  --bg-surface: #10131a;
-  --bg-elevated: #171c26;
-  --bg-input: #0b0d13;
+  --bg-canvas: #07090d;
+  --bg-surface: #0e1218;
+  --bg-elevated: #161c26;
+  --bg-input: #0a0d12;
   --border-hairline: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
   --specular-top: rgba(255, 255, 255, 0.06);
@@ -13,10 +13,9 @@
 
   --accent-amber: #f59e0b;
   --accent-amber-soft: rgba(245, 158, 11, 0.14);
-  --accent-amber-hover: #fbbf24;
 
   --status-good: #10b981;
-  --status-good-soft: rgba(16, 185, 129, 0.16);
+  --status-good-soft: rgba(16, 185, 129, 0.15);
   --status-danger: #f43f5e;
   --status-danger-soft: rgba(244, 63, 94, 0.14);
 
@@ -24,7 +23,7 @@
   --font-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-panel: 16px;
+  --radius-panel: 18px;
   --radius-control: 10px;
   --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -64,7 +63,6 @@ input:focus-visible {
   display: none !important;
 }
 
-/* Remove native spin arrows on number inputs for clean stepper UI */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
@@ -77,20 +75,33 @@ input[type="number"] {
 /* App Shell */
 .app-shell {
   min-height: 100dvh;
-  max-width: 1240px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 16px 96px;
 }
 
-/* Top Bar: Strict 3-zone single row */
+/* Top Bar */
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 16px;
   height: 58px;
   border-bottom: 1px solid var(--border-hairline);
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
 }
 
 .brand-title {
@@ -100,7 +111,6 @@ input[type="number"] {
   letter-spacing: -0.01em;
   color: var(--text-primary);
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .top-summary {
@@ -113,17 +123,51 @@ input[type="number"] {
   text-overflow: ellipsis;
 }
 
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-install {
+  min-height: 40px;
+  padding: 6px 12px;
+  background-color: var(--accent-amber-soft);
+  border: 1px solid rgba(245, 158, 11, 0.7);
+  border-radius: var(--radius-control);
+  color: var(--accent-amber);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-snappy), border-color 160ms var(--ease-snappy);
+}
+
+.btn-install:hover {
+  background-color: rgba(245, 158, 11, 0.22);
+  border-color: var(--accent-amber);
+}
+
+.btn-icon-sm {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
 .btn-ghost {
-  min-height: 44px;
-  padding: 8px 16px;
+  min-height: 40px;
+  padding: 6px 14px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-control);
   color: var(--text-primary);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
-  flex-shrink: 0;
   cursor: pointer;
   transition: background-color 160ms var(--ease-snappy), border-color 160ms var(--ease-snappy);
 }
@@ -131,6 +175,17 @@ input[type="number"] {
 .btn-ghost:hover {
   background-color: var(--bg-elevated);
   border-color: var(--border-strong);
+}
+
+.offline-banner {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background-color: var(--accent-amber-soft);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 /* Responsive Console Grid */
@@ -148,20 +203,20 @@ input[type="number"] {
   gap: 16px;
 }
 
-/* Precision Machined Surface Panels */
+/* Surface Panels */
 .panel {
   position: relative;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-panel);
-  padding: 20px;
+  padding: 18px;
   box-shadow: inset 0 1px 0 var(--specular-top);
 }
 
 .panel-heading {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text-primary);
@@ -170,25 +225,30 @@ input[type="number"] {
 .divider-hairline {
   height: 1px;
   background-color: var(--border-hairline);
-  margin: 2px 0;
 }
 
-/* Hero Tachometer Display */
+/* Hero Gauge Card */
 .hero-tach {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 14px;
   overflow: hidden;
 }
 
 .tach-ambient {
   position: absolute;
-  top: -80px;
-  right: -60px;
-  width: 260px;
-  height: 260px;
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0) 70%);
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 220px;
+  background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0) 70%);
   pointer-events: none;
+  transition: background 240ms ease;
+}
+
+.hero-tach[data-zone="in-zone"] .tach-ambient {
+  background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 70%);
 }
 
 .tach-status-row {
@@ -197,14 +257,13 @@ input[type="number"] {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .live-status {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -224,41 +283,81 @@ input[type="number"] {
 
 .live-status[data-streaming="true"] .stream-dot {
   background-color: var(--status-good);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
 }
 
 .live-status[data-warn="true"] .stream-dot {
   background-color: var(--accent-amber);
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
 }
 
-.assist-indicator {
+.hero-preset-label {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--accent-amber);
+  color: var(--text-muted);
 }
 
-.rpm-readout-block {
+/* 240-Degree SVG Dial */
+.dial-stage {
   position: relative;
+  width: 100%;
+  max-width: 330px;
+  margin: 0 auto;
+  aspect-ratio: 320 / 238;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dial-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#dialSweepArc {
+  transition: stroke-dasharray 95ms linear;
+}
+
+#dialNeedleDot {
+  transition: opacity 150ms ease;
+}
+
+.dial-ticks line {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-linecap: round;
+}
+
+.dial-ticks line.major {
+  stroke: rgba(255, 255, 255, 0.34);
+}
+
+.dial-labels text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  fill: #6c7789;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.dial-center {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-}
-
-.rpm-value-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  padding-top: 26px;
+  pointer-events: none;
 }
 
 .rpm-digits {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  font-size: clamp(3.75rem, 16vw, 6.25rem);
-  line-height: 0.94;
+  font-size: clamp(2.9rem, 12vw, 4rem);
+  line-height: 0.95;
   letter-spacing: -0.04em;
   color: var(--text-primary);
   transition: color 180ms ease;
@@ -268,63 +367,21 @@ input[type="number"] {
   color: var(--status-good);
 }
 
-.rpm-unit-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
 .rpm-unit {
+  margin-top: 4px;
   font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
-}
-
-.rpm-preset-tag {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-
-.rpm-subtitle {
-  margin: 0;
   font-size: 0.875rem;
-  color: var(--text-secondary);
-  min-height: 1.35em;
-}
-
-/* Precision Motorsport Linear Tachometer Bar */
-.target-zone-block {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-hairline);
-}
-
-.target-zone-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.field-caption {
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
 }
 
 .zone-state {
+  margin-top: 8px;
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .zone-state[data-state="in-zone"] {
@@ -339,105 +396,41 @@ input[type="number"] {
   color: var(--status-danger);
 }
 
-.tach-scale {
+.tach-feedback-bar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
 }
 
-.scale-track {
-  position: relative;
-  height: 22px;
-  background-color: var(--bg-input);
-  border: 1px solid var(--border-hairline);
-  border-radius: 6px;
-  overflow: hidden;
+.rpm-subtitle {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  min-height: 1.35em;
 }
 
-.scale-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 0%;
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14) 0%, rgba(245, 158, 11, 0.36) 100%);
-  pointer-events: none;
-  transition: width 90ms linear;
-}
-
-.scale-fill[data-in-zone="true"] {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0.34) 100%);
-}
-
-.target-window {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background-color: var(--status-good-soft);
-  border-left: 1px solid var(--status-good);
-  border-right: 1px solid var(--status-good);
-  pointer-events: none;
-}
-
-.scale-graduations {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  pointer-events: none;
-}
-
-.scale-graduations span {
-  border-right: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.scale-graduations span:nth-child(2n) {
-  border-right-color: rgba(255, 255, 255, 0.1);
-}
-
-.scale-graduations span:last-child {
-  border-right: none;
-}
-
-.scale-needle {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background-color: var(--accent-amber);
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
-  transform: translateX(-50%);
-  opacity: 0;
-  transition: left 90ms linear, opacity 160ms ease;
-}
-
-.scale-needle[data-visible="true"] {
-  opacity: 1;
-}
-
-.scale-ticks {
-  display: flex;
-  justify-content: space-between;
+.assist-indicator {
   font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--accent-amber);
 }
 
 /* Secondary Telemetry Strip */
 .metrics-strip {
-  position: relative;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 14px 16px;
-  padding-top: 16px;
+  gap: 12px 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--border-hairline);
 }
 
 .metric-cell {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .metric-label {
@@ -489,7 +482,7 @@ input[type="number"] {
 .scope-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .scope-header {
@@ -497,7 +490,6 @@ input[type="number"] {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .scope-meta {
@@ -508,10 +500,10 @@ input[type="number"] {
 
 .canvas-wrap {
   width: 100%;
-  height: 120px;
+  height: 98px;
   background-color: var(--bg-input);
   border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-control);
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -519,12 +511,6 @@ input[type="number"] {
   display: block;
   width: 100%;
   height: 100%;
-}
-
-.placement-tip {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
 }
 
 /* Error Banner */
@@ -549,7 +535,7 @@ input[type="number"] {
   color: var(--text-primary);
 }
 
-/* Thumb-Zone Sticky Mobile CTA (<=15% viewport height) */
+/* Thumb-Zone Sticky Mobile CTA */
 .mic-cta-dock {
   position: fixed;
   left: 0;
@@ -557,7 +543,7 @@ input[type="number"] {
   bottom: 0;
   z-index: 30;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(to top, var(--bg-canvas) 78%, rgba(8, 10, 14, 0));
+  background: linear-gradient(to top, var(--bg-canvas) 78%, rgba(7, 9, 13, 0));
 }
 
 .btn-mic {
@@ -567,7 +553,7 @@ input[type="number"] {
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
-  color: #080a0e;
+  color: #07090d;
   font-family: var(--font-display);
   font-size: 1.0625rem;
   font-weight: 700;
@@ -578,9 +564,8 @@ input[type="number"] {
   gap: 10px;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.22);
-  transition: transform 120ms var(--ease-snappy), filter 160ms var(--ease-snappy),
-    box-shadow 160ms var(--ease-snappy);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.24);
+  transition: transform 120ms var(--ease-snappy), filter 160ms var(--ease-snappy);
 }
 
 .btn-mic:hover {
@@ -608,14 +593,55 @@ input[type="number"] {
   flex-shrink: 0;
 }
 
-/* Tuning Controls */
-.control-panel {
+/* Tabbed Tuning Console */
+.tuning-shell {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
-.control-header {
+.tab-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+}
+
+.tab-btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-snappy), color 150ms var(--ease-snappy),
+    border-color 150ms var(--ease-snappy);
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.tab-btn.active {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--accent-amber);
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-header-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -629,9 +655,15 @@ input[type="number"] {
   color: var(--accent-amber);
 }
 
+.field-caption {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
 .preset-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 8px;
 }
 
@@ -721,7 +753,7 @@ input[type="number"] {
   color: var(--text-muted);
 }
 
-/* Precision Switch Control */
+/* Switch Control */
 .switch-btn {
   min-height: 44px;
   padding: 6px 10px 6px 6px;
@@ -736,7 +768,7 @@ input[type="number"] {
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color 150ms ease;
 }
 
 .switch-track {
@@ -772,7 +804,7 @@ input[type="number"] {
   transform: translateX(14px);
 }
 
-/* Custom Range Slider */
+/* Noise Gate Live Meter + Slider */
 .slider-label-row {
   display: flex;
   align-items: center;
@@ -788,12 +820,41 @@ input[type="number"] {
   color: var(--accent-amber);
 }
 
+.gate-meter-track {
+  position: relative;
+  height: 8px;
+  margin-top: 4px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-hairline);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.gate-meter-fill {
+  height: 100%;
+  width: 0%;
+  background-color: var(--text-muted);
+  transition: width 80ms linear, background-color 120ms ease;
+}
+
+.gate-meter-fill[data-open="true"] {
+  background-color: var(--status-good);
+}
+
+.gate-meter-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background-color: var(--accent-amber);
+}
+
 .range-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 6px;
-  margin: 14px 0 8px;
+  margin: 10px 0 6px;
   background: var(--bg-input);
   border: 1px solid var(--border-hairline);
   border-radius: 999px;
@@ -829,7 +890,7 @@ input[type="number"] {
   color: var(--text-muted);
 }
 
-/* Touch-Friendly Stepper Controls */
+/* Steppers */
 .inline-field-row {
   display: flex;
   align-items: center;
@@ -879,7 +940,7 @@ input[type="number"] {
 .num-input {
   width: 100%;
   min-height: 44px;
-  padding: 8px 6px;
+  padding: 8px 4px;
   background-color: transparent;
   border: none;
   color: var(--text-primary);
@@ -898,16 +959,57 @@ input[type="number"] {
   border-color: var(--accent-amber);
 }
 
-/* Calibration Controls */
-.calibration-block {
+/* Placement Visual Diagram */
+.placement-visual-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+}
+
+.placement-diagram {
+  width: 106px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.placement-copy {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 2px;
+}
+
+.placement-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Calibration Controls */
+.cal-summary-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+}
+
+.cal-big-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent-amber);
 }
 
 .cal-btn-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
 
@@ -925,7 +1027,6 @@ input[type="number"] {
 }
 
 .btn-trim {
-  flex: 1 1 52px;
   background-color: var(--bg-input);
   border: 1px solid var(--border-hairline);
   color: var(--text-primary);
@@ -937,7 +1038,7 @@ input[type="number"] {
 }
 
 .btn-reset {
-  flex: 1 1 144px;
+  width: 100%;
   font-family: var(--font-body);
   background-color: rgba(255, 255, 255, 0.02);
   border: 1px solid var(--border-hairline);
@@ -954,7 +1055,7 @@ input[type="number"] {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background-color: rgba(4, 6, 9, 0.8);
+  background-color: rgba(4, 6, 9, 0.82);
   backdrop-filter: blur(6px);
   display: flex;
   align-items: flex-end;
@@ -964,7 +1065,7 @@ input[type="number"] {
 
 .modal-sheet {
   width: 100%;
-  max-width: 620px;
+  max-width: 600px;
   max-height: 88dvh;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-strong);
@@ -972,7 +1073,7 @@ input[type="number"] {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
 }
 
 .modal-header {
@@ -1056,11 +1157,11 @@ input[type="number"] {
 
 @media (min-width: 920px) {
   .app-shell {
-    padding: 0 28px 40px;
+    padding: 0 28px 36px;
   }
 
   .console-grid {
-    grid-template-columns: minmax(0, 1.28fr) minmax(350px, 0.92fr);
+    grid-template-columns: minmax(0, 1.25fr) minmax(350px, 0.95fr);
     gap: 20px;
   }
 
@@ -1072,8 +1173,8 @@ input[type="number"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scale-needle,
-  .scale-fill,
+  #dialSweepArc,
+  .gate-meter-fill,
   .btn-mic,
   .switch-thumb {
     transition: none;

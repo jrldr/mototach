@@ -26,6 +26,18 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          if (fs.existsSync(distDir)) {
+            for (const file of ['manifest.webmanifest', 'sw.js']) {
+              const srcFile = path.resolve(__dirname, file);
+              if (fs.existsSync(srcFile)) {
+                fs.copyFileSync(srcFile, path.resolve(distDir, file));
+              }
+            }
+            const iconsSrc = path.resolve(__dirname, 'icons');
+            if (fs.existsSync(iconsSrc)) {
+              fs.cpSync(iconsSrc, path.resolve(distDir, 'icons'), {recursive: true, force: true});
+            }
+          }
         },
       },
     ],
