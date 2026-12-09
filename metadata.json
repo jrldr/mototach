@@ -1,0 +1,6 @@
+{
+  "name": "MotoTach Acoustic",
+  "description": "Mobile-first acoustic motorcycle tachometer measuring 4-stroke and 2-stroke engine RPM from microphone audio.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080a0e" />
+    <title>MotoTach Acoustic</title>
+    <meta
+      name="description"
+      content="Mobile-first acoustic motorcycle tachometer measuring 4-stroke and 2-stroke engine RPM from microphone audio."
+    />
+    <meta property="og:title" content="MotoTach Acoustic" />
+    <meta
+      property="og:description"
+      content="Mobile-first acoustic motorcycle tachometer measuring 4-stroke and 2-stroke engine RPM from microphone audio."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="top-bar">
+        <span class="brand-title">MotoTach Acoustic</span>
+        <p class="top-summary" id="topSummary">
+          4-Stroke 1-Cyl · 0.50 pulses/rev · 12–180 Hz bandpass
+        </p>
+        <button
+          type="button"
+          class="btn-ghost"
+          id="openHelpBtn"
+          aria-haspopup="dialog"
+          aria-controls="helpModal"
+        >
+          How to Use
+        </button>
+      </header>
+
+      <main class="console-grid">
+        <!-- Primary Instrument Column -->
+        <section class="instrument-column" aria-label="Live RPM Instrument">
+          <div class="panel hero-tach">
+            <div class="tach-ambient" aria-hidden="true"></div>
+
+            <div class="tach-status-row">
+              <div class="live-status" id="liveStatus" data-streaming="false">
+                <span class="stream-dot" id="streamDot" aria-hidden="true"></span>
+                <span id="statusText">Standby</span>
+              </div>
+              <span class="assist-indicator" id="assistBadge" hidden>
+                2nd Harmonic Assist (f₂ / 2)
+              </span>
+            </div>
+
+            <div class="rpm-readout-block">
+              <div class="rpm-value-row">
+                <output
+                  class="rpm-digits"
+                  id="rpmDisplay"
+                  for="gateSlider targetIdleInput"
+                  aria-live="polite"
+                >--</output>
+                <div class="rpm-unit-stack">
+                  <span class="rpm-unit">RPM</span>
+                  <span class="rpm-preset-tag" id="heroPresetTag">4T · 1-Cyl</span>
+                </div>
+              </div>
+              <p class="rpm-subtitle" id="rpmSubtitle">
+                Tap Start Microphone near the exhaust to measure idle or rev RPM
+              </p>
+            </div>
+
+            <!-- Precision Motorsport Linear Tachometer Bar -->
+            <div class="target-zone-block">
+              <div class="target-zone-header">
+                <span class="field-caption" id="targetRangeLabel">
+                  Target Idle · 1,400 ± 100 RPM
+                </span>
+                <span class="zone-state" id="zoneStateText" data-state="idle">
+                  Waiting for signal
+                </span>
+              </div>
+
+              <div class="tach-scale" aria-hidden="true">
+                <div class="scale-track" id="scaleTrack">
+                  <div class="scale-fill" id="scaleFill"></div>
+                  <div class="target-window" id="targetWindow"></div>
+                  <div class="scale-graduations">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                  <div class="scale-needle" id="scaleNeedle"></div>
+                </div>
+                <div class="scale-ticks" id="scaleTicks">
+                  <span>0</span>
+                  <span>1k</span>
+                  <span>2k</span>
+                  <span>3k</span>
+                  <span>4k</span>
+                  <span>5k</span>
+                  <span>6k</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Secondary Live Telemetry Strip -->
+            <div class="metrics-strip">
+              <div class="metric-cell">
+                <span class="metric-label">Instant (Raw)</span>
+                <span class="metric-val" id="instantRpmVal">--</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Firing Freq</span>
+                <span class="metric-val" id="firingHzVal">-- Hz</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Signal Quality</span>
+                <div class="quality-row">
+                  <span class="metric-val" id="confidenceLabel">Low</span>
+                  <div class="quality-meter" aria-hidden="true">
+                    <span class="q-seg" id="qSeg1"></span>
+                    <span class="q-seg" id="qSeg2"></span>
+                    <span class="q-seg" id="qSeg3"></span>
+                  </div>
+                </div>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-label">Input Level</span>
+                <span class="metric-val" id="inputLevelVal">-- dB</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Waveform & Mic Placement Card -->
+          <div class="panel scope-panel">
+            <div class="scope-header">
+              <h2 class="panel-heading">Acoustic Pulse Monitor</h2>
+              <span class="scope-meta" id="filterMeta">HPF 12 Hz · LPF 180 Hz</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="scopeCanvas" aria-label="Filtered microphone waveform"></canvas>
+            </div>
+            <p class="placement-tip" id="placementTip">
+              Hold phone 30–50 cm to the side of the muffler, out of direct hot exhaust flow and wind.
+            </p>
+          </div>
+
+          <!-- Error / Permission / HTTPS Banner -->
+          <div class="alert-panel" id="errorBanner" role="alert" hidden>
+            <strong class="alert-title" id="errorTitle">Microphone Unavailable</strong>
+            <p class="alert-body" id="errorMessage"></p>
+          </div>
+
+          <!-- Primary CTA (Sticky thumb-zone on mobile, inline on desktop) -->
+          <div class="mic-cta-dock">
+            <button type="button" class="btn-mic" id="micToggleBtn" data-active="false">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" x2="12" y1="19" y2="22" />
+              </svg>
+              <span id="micBtnLabel">Start Microphone</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Configuration & Calibration Column -->
+        <section class="tuning-column" aria-label="Engine and Signal Settings">
+          <!-- Engine Preset Selector -->
+          <div class="panel control-panel">
+            <div class="control-header">
+              <h2 class="panel-heading">Engine Configuration</h2>
+              <span class="formula-readout" id="formulaReadout">RPM = Hz × 120</span>
+            </div>
+
+            <div class="preset-grid" role="group" aria-label="Engine Type Presets">
+              <button type="button" class="seg-btn active" data-preset="4t1c" data-ppr="0.5">
+                4T 1-Cyl (0.5)
+              </button>
+              <button type="button" class="seg-btn" data-preset="2t1c" data-ppr="1.0">
+                2T 1-Cyl (1.0)
+              </button>
+              <button type="button" class="seg-btn" data-preset="4t2c" data-ppr="1.0">
+                4T 2-Cyl (1.0)
+              </button>
+              <button type="button" class="seg-btn" data-preset="4t4c" data-ppr="2.0">
+                4T 4-Cyl (2.0)
+              </button>
+              <button type="button" class="seg-btn" data-preset="custom" data-ppr="custom">
+                Custom
+              </button>
+            </div>
+
+            <div class="inline-field-row" id="customPprRow" hidden>
+              <label class="field-label" for="customPprInput">Pulses per revolution</label>
+              <div class="stepper-control">
+                <button type="button" class="step-btn" data-step-target="customPpr" data-step="-0.25" aria-label="Decrease pulses per revolution">−</button>
+                <input
+                  type="number"
+                  id="customPprInput"
+                  class="num-input compact-num"
+                  min="0.25"
+                  max="8"
+                  step="0.25"
+                  value="0.5"
+                />
+                <button type="button" class="step-btn" data-step-target="customPpr" data-step="0.25" aria-label="Increase pulses per revolution">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- DSP Guardrails & Noise Gate -->
+          <div class="panel control-panel">
+            <h2 class="panel-heading">Signal Guardrails &amp; Gate</h2>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <label class="field-label" for="idleGuardToggle">4-Stroke Idle Guard</label>
+                <p class="field-hint">
+                  Blocks accidental 2x harmonic or 0.5x half-RPM octave lock
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked="true"
+                class="switch-btn"
+                id="idleGuardToggle"
+              >
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+                <span class="switch-text" id="idleGuardState">On</span>
+              </button>
+            </div>
+
+            <div class="divider-hairline"></div>
+
+            <div class="setting-block">
+              <div class="setting-copy">
+                <span class="field-label">2nd Harmonic Assist</span>
+                <p class="field-hint">
+                  Tracks 2nd harmonic (f₂ / 2) when 10–12 Hz idle pulses are attenuated
+                </p>
+              </div>
+              <div class="segmented-bar" role="group" aria-label="2nd Harmonic Assist Mode">
+                <button type="button" class="seg-btn active" data-assist="auto">Auto</button>
+                <button type="button" class="seg-btn" data-assist="off">Off</button>
+                <button type="button" class="seg-btn" data-assist="force">Force f₂/2</button>
+              </div>
+            </div>
+
+            <div class="divider-hairline"></div>
+
+            <div class="setting-block">
+              <div class="slider-label-row">
+                <label class="field-label" for="gateSlider">Noise Gate Threshold</label>
+                <span class="mono-readout" id="gateValueText">-42 dB</span>
+              </div>
+              <input
+                type="range"
+                id="gateSlider"
+                class="range-slider"
+                min="-60"
+                max="-15"
+                step="1"
+                value="-42"
+              />
+              <div class="range-bounds">
+                <span>Sensitive (-60 dB)</span>
+                <span>Strict (-15 dB)</span>
+              </div>
+            </div>
+
+            <div class="divider-hairline"></div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <span class="field-label">Rolling Median Window</span>
+                <p class="field-hint">Smooths transient exhaust flutter</p>
+              </div>
+              <div class="segmented-bar compact" role="group" aria-label="Median Sample Count">
+                <button type="button" class="seg-btn" data-median="5">5</button>
+                <button type="button" class="seg-btn active" data-median="7">7</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Target Idle & Shop Tach Calibration -->
+          <div class="panel control-panel">
+            <h2 class="panel-heading">Target Idle &amp; Calibration</h2>
+
+            <div class="dual-input-grid">
+              <div class="input-stack">
+                <label class="field-label" for="targetIdleInput">Target Idle (RPM)</label>
+                <div class="stepper-control">
+                  <button type="button" class="step-btn" data-step-target="targetIdle" data-step="-50" aria-label="Decrease target idle">−</button>
+                  <input
+                    type="number"
+                    id="targetIdleInput"
+                    class="num-input compact-num"
+                    min="500"
+                    max="5000"
+                    step="50"
+                    value="1400"
+                  />
+                  <button type="button" class="step-btn" data-step-target="targetIdle" data-step="50" aria-label="Increase target idle">+</button>
+                </div>
+              </div>
+              <div class="input-stack">
+                <label class="field-label" for="targetTolInput">Zone (± RPM)</label>
+                <div class="stepper-control">
+                  <button type="button" class="step-btn" data-step-target="targetTol" data-step="-25" aria-label="Decrease idle zone tolerance">−</button>
+                  <input
+                    type="number"
+                    id="targetTolInput"
+                    class="num-input compact-num"
+                    min="25"
+                    max="500"
+                    step="25"
+                    value="100"
+                  />
+                  <button type="button" class="step-btn" data-step-target="targetTol" data-step="25" aria-label="Increase idle zone tolerance">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider-hairline"></div>
+
+            <div class="calibration-block">
+              <div class="slider-label-row">
+                <span class="field-label">Shop Tach Calibration Trim</span>
+                <span class="mono-readout" id="calOffsetText">+0 RPM</span>
+              </div>
+              <div class="cal-btn-row">
+                <button type="button" class="btn-trim" data-cal="-50">-50</button>
+                <button type="button" class="btn-trim" data-cal="-10">-10</button>
+                <button type="button" class="btn-trim" data-cal="10">+10</button>
+                <button type="button" class="btn-trim" data-cal="50">+50</button>
+                <button type="button" class="btn-reset" id="resetCalBtn">Reset Calibration</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Help Modal / Drawer -->
+    <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" hidden>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 class="modal-title" id="helpModalTitle">How to Use on Android &amp; GitHub Pages</h2>
+          <button type="button" class="btn-close" id="closeHelpBtn" aria-label="Close help">
+            Close
+          </button>
+        </div>
+        <div class="modal-body">
+          <section class="help-section">
+            <h3>1. Hosting on GitHub Pages (HTTPS Required)</h3>
+            <p>
+              Android Chrome blocks microphone access on plain <code>http://</code> URLs. Host
+              <code>index.html</code>, <code>styles.css</code>, and <code>app.js</code> on GitHub
+              Pages (<code>https://&lt;username&gt;.github.io/&lt;repo&gt;/</code>) or test locally on
+              <code>localhost</code>. All paths are relative so subpaths work automatically.
+            </p>
+          </section>
+
+          <section class="help-section">
+            <h3>2. Phone Positioning at the Exhaust</h3>
+            <p>
+              Hold your phone <strong>30–50 cm (1–1.5 ft)</strong> to the side of the muffler outlet,
+              angled away from the hot exhaust jet and wind gusts. Direct exhaust blast clips the
+              microphone capsule and hides the firing pulses.
+            </p>
+          </section>
+
+          <section class="help-section">
+            <h3>3. Quiet Stock Mufflers &amp; Idle Guard</h3>
+            <p>
+              A 4-stroke single idling at 1,400 RPM fires at only <strong>11.67 Hz</strong>, which
+              some phone microphones attenuate. Leave <strong>4-Stroke Idle Guard</strong> On and
+              <strong>2nd Harmonic Assist</strong> on <strong>Auto</strong> (or switch to
+              <strong>Force f₂/2</strong>) if your stock muffler reads double or drops out.
+            </p>
+          </section>
+
+          <section class="help-section">
+            <h3>4. Noise Gate &amp; Calibration</h3>
+            <p>
+              Raise the Noise Gate (closer to <code>-25 dB</code>) in a noisy garage so background
+              chatter does not trigger false readings; lower it (<code>-48 dB</code>) for very quiet
+              exhausts. Use the <code>± RPM</code> trim buttons to match a shop inductive tach—saved
+              automatically in your browser.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
